@@ -30,4 +30,21 @@ func main() {
 	}
 
 	fmt.Println("Sent bytes: ", n)
+
+	//Read echo server message.
+	buf := make([]byte, 1024)
+
+	received, err := conn.Read(buf)
+
+	if received > 0 {
+		fmt.Println(received)
+
+		fmt.Println(string(buf[:received]))
+	}
+
+	if err != nil {
+		fmt.Println("Failed to read.")
+
+		return
+	}
 }
