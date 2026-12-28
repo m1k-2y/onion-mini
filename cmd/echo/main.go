@@ -46,4 +46,14 @@ func main() {
 		fmt.Println("Failed to read.")
 		return
 	}
+
+	//Echo back to client
+	written, err := conn.Write(buf[:n])
+
+	if err != nil {
+		fmt.Println("Failed to echo back.")
+		return
+	}
+
+	fmt.Println("Sent bytes: ", written)
 }
