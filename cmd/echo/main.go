@@ -30,4 +30,20 @@ func main() {
 	defer conn.Close()
 
 	fmt.Println("Client connected.")
+
+	//Read client message.
+	buf := make([]byte, 1024)
+
+	n, err := conn.Read(buf)
+
+	if n > 0 {
+		fmt.Println(n)
+
+		fmt.Println(string(buf[:n]))
+	}
+
+	if err != nil {
+		fmt.Println("Failed to read.")
+		return
+	}
 }
