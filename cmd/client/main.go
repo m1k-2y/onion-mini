@@ -8,7 +8,7 @@ import (
 func main() {
 
 	//Connect to the server.
-	conn, err := net.Dial("tcp", "127.0.0.1:9000")
+	conn, err := net.Dial("tcp", "127.0.0.1:9001")
 
 	if err != nil {
 		fmt.Println("Failed to connect.")
