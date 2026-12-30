@@ -3,12 +3,20 @@ package main
 import (
 	"fmt"
 	"net"
+	"os"
 )
 
 func main() {
 
+	if len(os.Args) != 3 {
+		fmt.Println("Usage: relay <listenAddr> <nextAddr>")
+		return
+	}
+
 	//Create listener
-	listener, err := net.Listen("tcp", "127.0.0.1:9001")
+	listenAddr := os.Args[1]
+
+	listener, err := net.Listen("tcp", listenAddr)
 
 	if err != nil {
 		fmt.Println("Failed to make listener.")
@@ -32,7 +40,9 @@ func main() {
 	fmt.Println("Client connected.")
 
 	//Create relay outconn
-	outconn, err := net.Dial("tcp", "127.0.0.1:9000")
+	nextAddr := os.Args[2]
+
+	outconn, err := net.Dial("tcp", nextAddr)
 
 	if err != nil {
 		fmt.Println("Failed to connect.")
