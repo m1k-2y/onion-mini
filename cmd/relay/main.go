@@ -61,4 +61,33 @@ func main() {
 
 		fmt.Println("Sent bytes:", written)
 	}
+
+	if err != nil {
+		fmt.Println("Failed to read.")
+		return
+	}
+
+	//Read echo message
+	received, err := outconn.Read(buf)
+
+	if received > 0 {
+		fmt.Println(received)
+
+		fmt.Println(string(buf[:received]))
+
+		//Relay sends data back
+		written, writeErr := inconn.Write(buf[:received])
+
+		if writeErr != nil {
+			fmt.Println("Failed to transfer data.")
+			return
+		}
+
+		fmt.Println("Sent bytes:", written)
+	}
+
+	if err != nil {
+		fmt.Println("Failed to read.")
+		return
+	}
 }
