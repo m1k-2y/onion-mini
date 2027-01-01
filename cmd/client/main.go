@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 )
 
@@ -32,6 +33,33 @@ func writeFrame(conn net.Conn, data []byte) error {
 	}
 
 	return nil
+}
+
+func readFrame(conn net.Conn) ([]byte, error) {
+
+	header := make([]byte, 4)
+
+	_, err := io.ReadFull(conn, header)
+
+	if err != nil {
+		return nil, err
+	}
+
+	msgLen := binary.BigEndian.Uint32(header)
+
+	if msgLen > 1048576 {
+		return nil, errors.New("Message too large")
+	}
+
+	payload := make([]byte, msgLen)
+
+	_, err = io.ReadFull(conn, payload)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return payload, nil
 }
 
 func main() {
