@@ -1,9 +1,38 @@
 package main
 
 import (
+	"encoding/binary"
+	"errors"
 	"fmt"
 	"net"
 )
+
+func writeFrame(conn net.Conn, data []byte) error {
+
+	if len(data) > 1048576 {
+		return errors.New("Message too large")
+	}
+
+	msgLen := uint32(len(data))
+
+	header := make([]byte, 4)
+
+	binary.BigEndian.PutUint32(header, msgLen)
+
+	_, err := conn.Write(header)
+
+	if err != nil {
+		return err
+	}
+
+	_, err = conn.Write(data)
+
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
 
 func main() {
 
