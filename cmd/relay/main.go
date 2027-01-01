@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"github.com/m1k-2y/onion-mini/internal/frame"
 	"net"
 	"os"
 )
@@ -52,52 +53,36 @@ func main() {
 	defer outconn.Close()
 
 	//Read client message
-	buf := make([]byte, 1024)
-
-	n, err := inconn.Read(buf)
-
-	if n > 0 {
-		fmt.Println(n)
-
-		fmt.Println(string(buf[:n]))
-
-		//Relay sends data
-		written, writeErr := outconn.Write(buf[:n])
-
-		if writeErr != nil {
-			fmt.Println("Failed to transfer data.")
-			return
-		}
-
-		fmt.Println("Sent bytes:", written)
-	}
+	data, err := frame.ReadFrame(inconn)
 
 	if err != nil {
 		fmt.Println("Failed to read.")
 		return
 	}
 
-	//Read echo message
-	received, err := outconn.Read(buf)
+	fmt.Println(string(data))
 
-	if received > 0 {
-		fmt.Println(received)
+	err = frame.WriteFrame(outconn, data)
 
-		fmt.Println(string(buf[:received]))
-
-		//Relay sends data back
-		written, writeErr := inconn.Write(buf[:received])
-
-		if writeErr != nil {
-			fmt.Println("Failed to transfer data.")
-			return
-		}
-
-		fmt.Println("Sent bytes:", written)
+	if err != nil {
+		fmt.Println("Failed to transfer data.")
+		return
 	}
+
+	//Read echo message
+	data, err = frame.ReadFrame(outconn)
 
 	if err != nil {
 		fmt.Println("Failed to read.")
+		return
+	}
+
+	fmt.Println(string(data))
+
+	err = frame.WriteFrame(inconn, data)
+
+	if err != nil {
+		fmt.Println("Failed to transfer data.")
 		return
 	}
 }
