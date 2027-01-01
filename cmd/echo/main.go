@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"github.com/m1k-2y/onion-mini/internal/frame"
 	"net"
 )
 
@@ -32,28 +33,22 @@ func main() {
 	fmt.Println("Client connected.")
 
 	//Read client message.
-	buf := make([]byte, 1024)
-
-	n, err := conn.Read(buf)
-
-	if n > 0 {
-		fmt.Println(n)
-
-		fmt.Println(string(buf[:n]))
-	}
+	data, err := frame.ReadFrame(conn)
 
 	if err != nil {
 		fmt.Println("Failed to read.")
 		return
 	}
 
+	fmt.Println(len(data))
+
+	fmt.Println(string(data))
+
 	//Echo back to client
-	written, err := conn.Write(buf[:n])
+	err = frame.WriteFrame(conn, data)
 
 	if err != nil {
 		fmt.Println("Failed to echo back.")
 		return
 	}
-
-	fmt.Println("Sent bytes: ", written)
 }
