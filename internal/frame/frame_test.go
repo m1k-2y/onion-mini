@@ -1,6 +1,7 @@
 package frame
 
 import (
+	"encoding/binary"
 	"net"
 	"strings"
 	"testing"
@@ -161,5 +162,48 @@ func TestWriteFrameTooLarge(t *testing.T) {
 
 	if err.Error() != "Message too large" {
 		t.Fatalf("Unexpected error: %v", err)
+	}
+}
+
+func sendOversizedHeader(conn net.Conn, errCh chan error) {
+	defer conn.Close()
+
+	header := make([]byte, 4)
+
+	binary.BigEndian.PutUint32(header, 1048577)
+
+	_, err := conn.Write(header)
+
+	errCh <- err
+}
+
+func TestReadFrameTooLarge(t *testing.T) {
+	conn1, conn2 := net.Pipe()
+
+	defer conn1.Close()
+	defer conn2.Close()
+
+	errCh := make(chan error, 1)
+
+	go sendOversizedHeader(conn1, errCh)
+
+	received, err := ReadFrame(conn2)
+
+	if err == nil {
+		t.Fatal("Expected size limit error, got nil")
+	}
+
+	if err.Error() != "Message too large" {
+		t.Fatalf("Unexpected error: %v", err)
+	}
+
+	if received != nil {
+		t.Fatal("Expected nil payload")
+	}
+
+	sendErr := <-errCh
+
+	if sendErr != nil {
+		t.Fatalf("Send failed: %v", sendErr)
 	}
 }
